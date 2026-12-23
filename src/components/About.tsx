@@ -75,7 +75,7 @@ export default function About() {
               I am a dedicated <span className="text-white font-semibold">B.Tech Computer Science student (3rd Year, 2026) specializing in Artificial Intelligence & Machine Learning</span> at Asansol Engineering College. I joined AEC in 2024 and have developed production-grade projects across Python, Java, C++, C, C#, and web environments.
             </p>
             <p>
-              My core strengths focus on <span className="text-white font-semibold">Computer Vision, Data Structures and Algorithms (DSA)</span>, and Object-Oriented Software Design. I maintain a daily problem-solving habit on LeetCode to continuously refine time-complexity architectures.
+              My core strengths focus on <span className="text-white font-semibold">Data Structures and Algorithms (DSA)</span> and Object-Oriented Software Design. I maintain a daily problem-solving habit on LeetCode to continuously refine time-complexity architectures.
             </p>
             <p>
               I thrive in high-impact collaborative engineering environments where I can leverage logical problem solving, communicate effectively, adapt quickly to novel frameworks, and ship functional software.
