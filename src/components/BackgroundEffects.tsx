@@ -1,11 +1,7 @@
-import { useRef, useMemo, useCallback } from 'react';
+import { useRef, useMemo, useEffect } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Points, PointMaterial, Ring, Sphere } from '@react-three/drei';
 import * as THREE from 'three';
-
-import Particles from 'react-tsparticles';
-import { loadSlim } from 'tsparticles-slim';
-import type { Engine } from 'tsparticles-engine';
 
 // 3D AI Particle Sphere (optimized for locked 60fps on laptops & HiDPI displays)
 const AISphere = () => {
@@ -75,52 +71,136 @@ const AISphere = () => {
   );
 };
 
-export default function BackgroundEffects() {
-  const particlesInit = useCallback(async (engine: Engine) => {
-    await loadSlim(engine);
+// Lightweight zero-dependency 2D geometric node mesh (replaces deprecated tsparticles)
+const NetworkMesh = () => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const palette = ['#FF004C', '#8B5CF6', '#00E5FF'];
+    const linkDist = 155;
+    let width = 0;
+    let height = 0;
+    let rafId = 0;
+    let lastTime = 0;
+
+    interface Node {
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+      r: number;
+      alpha: number;
+      color: string;
+    }
+
+    let nodes: Node[] = [];
+
+    const resize = () => {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width;
+      canvas.height = height;
+      const targetCount = Math.min(42, Math.max(20, Math.floor((width * height) / 36000)));
+      nodes = Array.from({ length: targetCount }, (_, i) => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.42,
+        vy: (Math.random() - 0.5) * 0.42,
+        r: 1 + Math.random() * 1.2,
+        alpha: 0.16 + Math.random() * 0.28,
+        color: palette[i % palette.length],
+      }));
+    };
+
+    const drawFrame = () => {
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        if (!prefersReduced) {
+          a.x += a.vx;
+          a.y += a.vy;
+          if (a.x <= 0 || a.x >= width) a.vx *= -1;
+          if (a.y <= 0 || a.y >= height) a.vy *= -1;
+        }
+
+        for (let j = i + 1; j < nodes.length; j++) {
+          const b = nodes[j];
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < linkDist) {
+            const strength = 1 - dist / linkDist;
+            ctx.strokeStyle = `rgba(255, 0, 76, ${(strength * 0.14).toFixed(3)})`;
+            ctx.lineWidth = 0.8;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+
+            // Subtle polygon fill on close triples
+            for (let k = j + 1; k < nodes.length; k++) {
+              const c = nodes[k];
+              if (Math.hypot(a.x - c.x, a.y - c.y) < linkDist && Math.hypot(b.x - c.x, b.y - c.y) < linkDist) {
+                ctx.fillStyle = `rgba(255, 0, 76, ${(strength * 0.02).toFixed(3)})`;
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+                ctx.lineTo(c.x, c.y);
+                ctx.closePath();
+                ctx.fill();
+              }
+            }
+          }
+        }
+      }
+
+      for (const n of nodes) {
+        ctx.globalAlpha = n.alpha;
+        ctx.fillStyle = n.color;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    const tick = (now: number) => {
+      if (document.hidden) {
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
+      // Cap at ~30fps for smooth low-CPU background motion
+      if (now - lastTime >= 33) {
+        lastTime = now;
+        drawFrame();
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    resize();
+    drawFrame();
+    if (!prefersReduced) {
+      rafId = requestAnimationFrame(tick);
+    }
+
+    window.addEventListener('resize', resize, { passive: true });
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', resize);
+    };
   }, []);
 
-  const particleOptions = useMemo(() => ({
-    background: { color: { value: 'transparent' } },
-    fpsLimit: 30,
-    pauseOnBlur: true,
-    pauseOnOutsideViewport: true,
-    interactivity: {
-      events: {
-        onHover: { enable: false },
-        onClick: { enable: false },
-      },
-    },
-    particles: {
-      color: { value: ['#FF004C', '#8B5CF6', '#00E5FF'] },
-      links: {
-        color: '#FF004C',
-        distance: 155,
-        enable: true,
-        opacity: 0.14,
-        width: 0.8,
-        triangles: { enable: true, opacity: 0.025 },
-      },
-      move: {
-        direction: 'none' as const,
-        enable: true,
-        outModes: { default: 'bounce' as const },
-        random: true,
-        speed: 0.35,
-        straight: false,
-      },
-      number: { density: { enable: true, width: 1100 }, value: 36 },
-      opacity: {
-        value: { min: 0.14, max: 0.42 },
-      },
-      shape: {
-        type: 'circle' as const,
-      },
-      size: { value: { min: 1, max: 2.2 } },
-    },
-    detectRetina: false,
-  }), []);
+  return <canvas ref={canvasRef} className="w-full h-full pointer-events-none" aria-hidden="true" />;
+};
 
+export default function BackgroundEffects() {
   return (
     <div className="fixed inset-0 z-0 w-full h-full bg-[#050505] overflow-hidden pointer-events-none" style={{ contain: 'strict' }}>
       
@@ -136,13 +216,9 @@ export default function BackgroundEffects() {
         </Canvas>
       </div>
 
-      {/* Neural Network Particles Layer */}
+      {/* Zero-Dependency Geometric Network Layer */}
       <div className="absolute inset-0 z-20 pointer-events-none">
-        <Particles
-          id="tsparticles"
-          init={particlesInit}
-          options={particleOptions}
-        />
+        <NetworkMesh />
       </div>
 
       {/* Subtle Grid Overlay */}
