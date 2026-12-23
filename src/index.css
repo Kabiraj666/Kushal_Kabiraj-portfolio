@@ -1,0 +1,320 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-dark: #050505;
+    --bg-card: #0D0D0D;
+    --glow-primary: #FF004C;
+    --glow-secondary: #8B5CF6;
+    --accent: #00E5FF;
+    --text-white: #FFFFFF;
+    --text-gray: #9CA3AF;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    background-color: var(--bg-dark);
+    color: var(--text-white);
+    /* Prevent default scrolling weirdness when using Lenis */
+    overscroll-behavior: none;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Sora', 'Plus Jakarta Sans', sans-serif;
+    letter-spacing: -0.025em;
+  }
+
+  code, pre, kbd, .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 229, 255, 0.4);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Glassmorphism (balanced blur radius for smooth 60fps compositing over live canvas) */
+.glassmorphism {
+  background: rgba(11, 11, 16, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* Refined Card Surface with Specular Hairline */
+.cyber-card {
+  position: relative;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.28s ease,
+              box-shadow 0.28s ease;
+}
+.cyber-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.02) 45%, rgba(0, 229, 255, 0.18));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.45;
+  transition: opacity 0.28s ease;
+  pointer-events: none;
+}
+.cyber-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.cyber-card:hover::before {
+  opacity: 0.9;
+}
+
+/* Crisp Primary Action Button */
+.neon-btn {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #ff165c 0%, #d90042 100%);
+  border: 1px solid rgba(255, 110, 150, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 22px -8px rgba(255, 0, 76, 0.55);
+  transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.2s ease;
+  cursor: pointer;
+}
+.neon-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 12px 28px -8px rgba(255, 0, 76, 0.72);
+}
+.neon-btn:active {
+  transform: translateY(0);
+}
+
+/* Force background particle canvases to ignore clicks */
+#tsparticles, #tsparticles canvas {
+  pointer-events: none !important;
+}
+
+/* Custom Cursor */
+.cyber-cursor {
+  width: 8px;
+  height: 8px;
+  background-color: var(--glow-primary);
+  border-radius: 50%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  transform: translate3d(-100px, -100px, 0) translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 9999;
+  box-shadow: 0 0 8px rgba(255, 0, 76, 0.65);
+  will-change: transform;
+}
+.cyber-cursor-trail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 9998;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 50%;
+  transform: translate3d(-100px, -100px, 0) translate(-50%, -50%);
+  will-change: transform;
+}
+
+/* Gradient text */
+.text-gradient-primary {
+  background: linear-gradient(135deg, #ffffff 20%, var(--glow-primary) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.text-gradient-accent {
+  background: linear-gradient(135deg, #ffffff 20%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Lenis smooth scrolling resets */
+html.lenis {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
+}
+
+/* ─── Lightweight GPU Scroll-Reveal Animations ────────────────────────────── */
+
+/* Base hidden state (no software blur rasterization or permanent will-change) */
+.reveal,
+.reveal-3d,
+.reveal-left,
+.reveal-right,
+.reveal-scale,
+.reveal-flip,
+.reveal-fast {
+  opacity: 0;
+  backface-visibility: hidden;
+}
+
+/* Crisp GPU-only transform offsets */
+.reveal          { transform: translate3d(0, 32px, 0); }
+.reveal-3d       { transform: translate3d(0, 40px, 0) scale(0.98); }
+.reveal-left     { transform: translate3d(-36px, 0, 0); }
+.reveal-right    { transform: translate3d(36px, 0, 0); }
+.reveal-scale    { transform: translate3d(0, 28px, 0) scale(0.96); }
+.reveal-flip     { transform: translate3d(0, 40px, 0) scale(0.97); }
+.reveal-fast     { transform: translate3d(0, 20px, 0); }
+
+/* Visible state - triggered by IntersectionObserver adding .visible */
+.reveal.visible,
+.reveal-3d.visible,
+.reveal-left.visible,
+.reveal-right.visible,
+.reveal-scale.visible,
+.reveal-flip.visible,
+.reveal-fast.visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Fluid Spring Easing & Transition Timing */
+.reveal,
+.reveal-3d,
+.reveal-left,
+.reveal-right,
+.reveal-scale,
+.reveal-flip {
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-fast {
+  transition:
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Staggered Card Wave Animation Delays (GPU-only) */
+.stagger-children > * {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0) scale(0.98);
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.visible.stagger-children > *,
+.visible .stagger-children > * {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal-3d,
+  .reveal-left,
+  .reveal-right,
+  .reveal-scale,
+  .reveal-flip,
+  .reveal-fast,
+  .stagger-children > * {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+.stagger-children > *:nth-child(1)  { transition-delay: 0.08s; }
+.stagger-children > *:nth-child(2)  { transition-delay: 0.18s; }
+.stagger-children > *:nth-child(3)  { transition-delay: 0.28s; }
+.stagger-children > *:nth-child(4)  { transition-delay: 0.38s; }
+.stagger-children > *:nth-child(5)  { transition-delay: 0.48s; }
+.stagger-children > *:nth-child(6)  { transition-delay: 0.58s; }
+.stagger-children > *:nth-child(7)  { transition-delay: 0.68s; }
+.stagger-children > *:nth-child(8)  { transition-delay: 0.78s; }
+
+/* Animated Pulsing Scanline for Section Dividers */
+@keyframes scanlinePulse {
+  0%   { transform: translateX(-100%); opacity: 0.2; }
+  50%  { opacity: 0.9; }
+  100% { transform: translateX(100%); opacity: 0.2; }
+}
+
+.cyber-scanline {
+  position: relative;
+  overflow: hidden;
+}
+.cyber-scanline::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+  animation: scanlinePulse 4.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Infinite Marquee Ticker */
+@keyframes marquee {
+  0%   { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 25s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
