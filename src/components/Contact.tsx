@@ -13,6 +13,7 @@ export default function Contact() {
   const [form, setForm]     = useState({ name: '', email: '', message: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
+  const [submitError, setSubmitError] = useState('');
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -48,6 +49,7 @@ export default function Contact() {
     if (Object.keys(errs).length) { setErrors(errs); return; }
 
     setErrors({});
+    setSubmitError('');
     setStatus('sending');
 
     try {
@@ -58,9 +60,10 @@ export default function Contact() {
           Accept: "application/json",
         },
         body: JSON.stringify({
-          access_key: "e43b1713-1cf0-4dbb-b2fb-3d5f06cf4252", // Default Web3Forms Access Key for suklakabiraj2@gmail.com
+          access_key: "0926fc8c-bcab-4e2d-8340-2df8a5d89d3b",
           name: form.name,
           email: form.email,
+          replyto: form.email,
           message: form.message,
           subject: `Portfolio Contact from ${form.name}`,
           from_name: form.name,
@@ -68,25 +71,24 @@ export default function Contact() {
       });
 
       const res = await response.json();
-      if (res.success) {
+      if (response.ok && res.success) {
         setStatus('success');
         setForm({ name: '', email: '', message: '' });
       } else {
-        // Fallback to mailto if API fails
-        const subject = encodeURIComponent(`Portfolio Contact from ${form.name}`);
-        const body    = encodeURIComponent(`Name: ${form.name}\nEmail: ${form.email}\n\nMessage:\n${form.message}`);
-        window.open(`mailto:suklakabiraj2@gmail.com?subject=${subject}&body=${body}`);
-        setStatus('success');
-        setForm({ name: '', email: '', message: '' });
+        setStatus('error');
+        setSubmitError(res?.message || 'Could not send message right now. Please try emailing directly.');
       }
-    } catch (err) {
-      const subject = encodeURIComponent(`Portfolio Contact from ${form.name}`);
-      const body    = encodeURIComponent(`Name: ${form.name}\nEmail: ${form.email}\n\nMessage:\n${form.message}`);
-      window.open(`mailto:suklakabiraj2@gmail.com?subject=${subject}&body=${body}`);
-      setStatus('success');
-      setForm({ name: '', email: '', message: '' });
+    } catch {
+      setStatus('error');
+      setSubmitError('Network error while sending your message. Please try again or email directly.');
     }
   };
+
+  const mailtoFallbackHref = `mailto:suklakabiraj2@gmail.com?subject=${encodeURIComponent(
+    `Portfolio Contact from ${form.name || 'Visitor'}`
+  )}&body=${encodeURIComponent(
+    `Name: ${form.name}\nEmail: ${form.email}\n\nMessage:\n${form.message}`
+  )}`;
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
@@ -180,6 +182,25 @@ export default function Contact() {
                   >
                     Send Another Message
                   </button>
+                </div>
+              )}
+
+              {/* ── Honest error state with direct mailto option ── */}
+              {status === 'error' && (
+                <div className="p-4 rounded-xl border border-[#FF004C]/40 bg-[#FF004C]/10 text-sm text-white space-y-2.5">
+                  <div className="flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 text-[#FF004C] shrink-0 mt-0.5" />
+                    <p className="text-xs leading-relaxed text-neutral-200">
+                      {submitError || 'Could not deliver your message automatically.'}
+                    </p>
+                  </div>
+                  <a
+                    href={mailtoFallbackHref}
+                    className="inline-flex items-center gap-1.5 text-xs font-mono text-[#00E5FF] hover:text-white underline transition-colors"
+                  >
+                    <Mail className="w-3.5 h-3.5" />
+                    <span>Email suklakabiraj2@gmail.com directly</span>
+                  </a>
                 </div>
               )}
 
